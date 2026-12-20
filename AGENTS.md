@@ -35,7 +35,7 @@ Never read `.env` files other than `.env.example`, and never bypass a Git hook w
 | `src/components/base`, `application`, `marketing`, `foundations`, `shared-assets` | Untitled UI components, added with its CLI    |
 | `src/components/reactbits`            | React Bits components, added with the shadcn registry. Effects only                        |
 | `src/lib`                             | Helpers that are safe to use anywhere: `resume-schema.ts`, formatting, ...                 |
-| `src/lib/server`                      | Server-only helpers by subject: `portfolio.ts`, `auth.ts`, `storage.ts`, `parser.ts`, ...  |
+| `src/lib/server`                      | Server-only helpers by subject: `portfolio.ts`, `auth.ts`, `versions.ts`, `anthropic/`, `resume/`, ... |
 | `src/db`                              | Drizzle schema and client. Also loaded by scripts outside Next.js                          |
 | `src/styles`                          | The Untitled UI theme. `theme.css` holds the design tokens                                 |
 | `src/utils`                           | Untitled UI's `cx` and `is-react-component`. Do not add our helpers here                   |
@@ -92,6 +92,8 @@ src/components/
 - Env-dependent gates must call `await connection()` first, or Cache Components prerenders the build-time result and keeps serving it.
 - Better Auth's tables are in `src/db/schema.ts`, generated with `npx auth@latest generate`. Regenerate and diff after upgrading it or adding a plugin.
 - Do not add a second way to gain admin access without asking.
+- Uploaded files and everything extracted from them or returned by the model are untrusted. Resume import reads the file in memory and never stores it, sends the text to the model only as data in the user turn, constrains the answer with a schema, then rebuilds it through `src/lib/server/resume/build-portfolio.ts` against the real portfolio schema. Keep it that way: no writing uploads to disk, no logging resume text, no tools for the model, no rendering model output as HTML.
+- Link fields in the schema accept only `http://` and `https://`. Do not loosen that, because a `javascript:` link from imported text would become a live link.
 - An `APIError` thrown from a Better Auth hook needs a `code` in its body, or the OAuth callback returns raw JSON instead of redirecting to the login page. Add the code to `src/lib/auth-errors.ts` with a message we wrote, and never show the provider's own `error_description`.
 - Public pages render only the `published` version. Draft and archived versions must never reach a public route.
 - Uploads are untrusted. Check type and size, never serve a raw upload, and never execute one. Treat parsed or LLM-generated text as untrusted too, and never render it as HTML.

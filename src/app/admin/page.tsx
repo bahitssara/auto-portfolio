@@ -8,6 +8,8 @@ import { ActionButton } from "@/components/admin/action-button";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
+import { ResumeUpload } from "@/components/admin/resume-upload";
+import { llmIsConfigured } from "@/lib/server/anthropic/client";
 import { requireAdmin } from "@/lib/server/auth";
 import { cx } from "@/utils/cx";
 import { getAdminOverview } from "@/lib/server/versions";
@@ -107,6 +109,25 @@ async function Dashboard() {
           )}
         </section>
       </div>
+
+      <section aria-labelledby="import-title" className="mt-6 rounded-xl border border-secondary p-6">
+        <h2 id="import-title" className="text-lg font-semibold text-primary">
+          Import from a resume
+        </h2>
+        <p className="mt-2 text-md text-secondary">
+          Upload a PDF or Word resume and it fills a new draft. The file is read once and then discarded, never stored. The text is sent to
+          Anthropic to be structured, so only upload what you are happy to share with them.
+        </p>
+        <div className="mt-4">
+          {llmIsConfigured() ? (
+            <ResumeUpload hasDraft={Boolean(draft)} />
+          ) : (
+            <p className="text-sm text-tertiary">
+              Resume import is off. Add <code>ANTHROPIC_API_KEY</code> to your environment and restart to turn it on. See <code>.env.example</code>.
+            </p>
+          )}
+        </div>
+      </section>
 
       {history.length > 0 && (
         <section aria-labelledby="history-title" className="mt-10">

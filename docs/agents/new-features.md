@@ -58,6 +58,15 @@ The admin editor is driven by one config, `src/components/admin/editor/sections.
 - Next keeps a few visited routes mounted but hidden (`Activity`) and drops older ones, so never rely on a page keeping its own state. The provider is what makes it reliable.
 - A new top-level section needs an entry in `sectionKeys` and `sectionConfigs`, a link in `admin-nav.tsx`, and a case in `sectionValue` in `src/app/admin/edit/actions.ts` if its form does not map straight onto the schema.
 
+## Resume import
+
+Code is in `src/lib/server/resume/` and the route is `src/app/api/admin/resume/route.ts`. The pipeline is `extract-text.ts` (type decided from the file's bytes, size and page caps) -> `parse-resume.ts` (Claude, structured output) -> `build-portfolio.ts` (convert to the real schema) -> `replaceDraft`.
+
+- The model fills `extraction-schema.ts`, which is deliberately loose (plain strings). `build-portfolio.ts` normalizes dates and links, makes slugs, then validates against `portfolioSchema` and repairs one problem at a time: a bad optional value is dropped, an entry missing something required is skipped, and every change becomes a warning shown to the user. When you add a field to the portfolio schema, decide whether the import should fill it, and add it to both schemas and `toCandidate`.
+- `parse-resume.ts` uses `messages.create`, not `messages.parse`, so `stop_reason` (refusal, truncation) is checked before the reply is decoded. Only `ResumeError` messages are shown to users. Anything else is logged by error name and replaced with a generic message, and the document text is never logged.
+- The import never overwrites a draft unless the request says `replace`, and the check happens before any model call so a refused import costs nothing. One import runs at a time.
+- Tests use a mock Anthropic server via `ANTHROPIC_BASE_URL`. Never point a test at the real API.
+
 ## Environment variable
 
 1. Add it to `.env.example` with a safe placeholder and a comment if its purpose is not obvious.

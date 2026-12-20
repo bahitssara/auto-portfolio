@@ -2,7 +2,7 @@
 
 An open-source, easily adaptable portfolio/resume site. Edit your content in the browser, or upload a resume and have it parsed into structured data. Content changes go live without redeploying.
 
-> **Status:** Phase 1 (foundation) complete; phase 2 (public site) complete; phase 3 (admin) in progress. See [PLAN.md](PLAN.md) for the roadmap.
+> **Status:** Phase 1 (foundation) complete; phase 2 (public site) complete; phase 3 (admin) complete; phase 4 (resume import) in progress. See [PLAN.md](PLAN.md) for the roadmap.
 
 ## Stack
 
@@ -27,6 +27,15 @@ The public site needs no accounts. To use `/admin` you sign in with GitHub, and 
 4. Run `npm run db:migrate` to create the auth tables, then restart and visit `/admin`.
 
 If these variables are missing, `/admin` says so and the public site is unaffected.
+
+## Resume import (optional)
+
+Upload a PDF or Word resume from the admin dashboard and it fills a new draft, which you review, edit and publish like any other.
+
+1. Set `ANTHROPIC_API_KEY` in `.env` and restart. Without it the dashboard says import is off and nothing else changes. Optionally set `ANTHROPIC_MODEL` (default `claude-opus-5-5`; a smaller model such as `claude-haiku-5-5` costs far less per import).
+2. **Privacy:** the file is read in memory and discarded, never saved. The extracted text is sent to Anthropic's API to be structured, so only import a resume you are happy to share with them.
+3. Limits: PDF or `.docx`, up to 5 MB and 15 pages. Scanned (image-only) PDFs aren't supported. Importing replaces your current draft's content after you confirm, keeps your site settings, and never touches the live site.
+4. AI extraction can make mistakes. The import lists anything it had to repair or skip, but read every section before publishing.
 
 ## Scripts
 
