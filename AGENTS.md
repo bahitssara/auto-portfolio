@@ -91,6 +91,7 @@ src/components/
 - Env-dependent gates must call `await connection()` first, or Cache Components prerenders the build-time result and keeps serving it.
 - Better Auth's tables are in `src/db/schema.ts`, generated with `npx auth@latest generate`. Regenerate and diff after upgrading it or adding a plugin.
 - Do not add a second way to gain admin access without asking.
+- An `APIError` thrown from a Better Auth hook needs a `code` in its body, or the OAuth callback returns raw JSON instead of redirecting to the login page. Add the code to `src/lib/auth-errors.ts` with a message we wrote, and never show the provider's own `error_description`.
 - Public pages render only the `published` version. Draft and archived versions must never reach a public route.
 - Uploads are untrusted. Check type and size, never serve a raw upload, and never execute one. Treat parsed or LLM-generated text as untrusted too, and never render it as HTML.
 - Secrets live in environment variables, never in the database, the content JSON, or logs. Never log or return secrets, tokens, or the contents of an uploaded resume.

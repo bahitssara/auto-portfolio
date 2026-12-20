@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { AuthErrorNotice } from "@/components/admin/auth-error-notice";
 import { SignInButton } from "@/components/admin/sign-in-button";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { authIsConfigured, getAdminSession } from "@/lib/server/auth";
 
 export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
@@ -30,16 +32,16 @@ async function Login({ searchParams }: Pick<PageProps<"/admin/login">, "searchPa
 
   if (await getAdminSession()) redirect("/admin");
 
-  const { error } = await searchParams;
+  const message = authErrorMessage((await searchParams).error);
 
   return (
     <>
       <h1 className="text-display-xs font-semibold text-primary">Admin</h1>
       <p className="mt-3 text-md text-tertiary">Sign in with the GitHub account for the owner of this site.</p>
-      {error && (
-        <p role="alert" className="mt-4 text-md text-error-primary">
-          Sign-in failed. Only the owner&apos;s GitHub account, with a verified email, can sign in.
-        </p>
+      {message && (
+        <div className="mt-6">
+          <AuthErrorNotice message={message} />
+        </div>
       )}
       <div className="mt-8">
         <SignInButton />

@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { db } from "@/db";
+import { ADMIN_ONLY_CODE } from "@/lib/auth-errors";
 
 function isAdminEmail(email: string | null | undefined) {
   const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -38,7 +39,8 @@ function createAuth() {
           // Only the owner may ever get an account. Anyone else who completes GitHub sign-in is turned away here.
           before: async (user) => {
             if (!isAdminEmail(user.email) || !user.emailVerified) {
-            throw new APIError("FORBIDDEN", { message: "This account is not allowed to sign in." });
+              // The code is what makes the OAuth callback redirect to the login page. Without it the browser gets raw JSON.
+            throw new APIError("FORBIDDEN", { message: "This account is not allowed to sign in.", code: ADMIN_ONLY_CODE });
             }
             return { data: user };
           },
