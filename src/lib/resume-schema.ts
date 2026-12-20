@@ -8,7 +8,8 @@ import { z } from "zod";
  */
 
 const date = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, "Use YYYY, YYYY-MM or YYYY-MM-DD");
-const url = z.string().url();
+// Only web links. z.url() alone also accepts javascript: and data: URLs, and imported resume text is untrusted.
+const url = z.string().url().refine((value) => /^https?:\/\//i.test(value), "Use a link that starts with http:// or https://");
 
 export const profileSchema = z.object({
   network: z.string().min(1),

@@ -69,6 +69,18 @@ export async function saveDraft(input: unknown, source: "manual" | "upload" = "m
   });
 }
 
+/** Replaces any existing draft with this content, recording where it came from. Used by resume import. */
+export async function replaceDraft(input: unknown, source: "manual" | "upload"): Promise<Result> {
+  const parsed = portfolioSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Some fields are not valid.", issues: toIssues(parsed.error) };
+
+  return db.transaction(async (tx) => {
+    await tx.delete(versions).where(eq(versions.status, "draft"));
+    await tx.insert(versions).values({ status: "draft", source, data: parsed.data });
+    return { ok: true };
+  });
+}
+
 export async function discardDraft(): Promise<Result> {
   await db.delete(versions).where(eq(versions.status, "draft"));
   return { ok: true };
