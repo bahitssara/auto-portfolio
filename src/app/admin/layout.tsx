@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false, follow: false },
+};
+
+export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+  return <div className="mx-auto min-h-screen max-w-3xl px-4 py-16 md:px-8">{children}</div>;
+}

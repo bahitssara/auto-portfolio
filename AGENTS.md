@@ -1,6 +1,6 @@
 # auto-portfolio
 
-An open-source, easily adaptable portfolio/resume site: Next.js App Router, SQLite/libSQL with Drizzle, Auth.js for the single admin, Untitled UI and React Bits for the UI. The owner edits content in `/admin` or uploads a resume that is parsed into a draft. Content changes go live without a redeploy.
+An open-source, easily adaptable portfolio/resume site: Next.js App Router, SQLite/libSQL with Drizzle, Better Auth (GitHub sign-in) for the single admin, Untitled UI and React Bits for the UI. The owner edits content in `/admin` or uploads a resume that is parsed into a draft. Content changes go live without a redeploy.
 
 Anyone should be able to fork it and run their own portfolio cheaply. `PLAN.md` is the roadmap and the record of decisions, and `README.md` is the source of truth for setup. This file adds what an agent needs on top of them.
 
@@ -85,9 +85,12 @@ src/components/
 
 ## Content and access
 
-- The public site is read-only and cacheable. Every write goes through `/admin`, behind the Auth.js session.
+- The public site is read-only and cacheable. Every write goes through `/admin`, behind the Better Auth session.
 - Server actions and route handlers are public endpoints. Check the session inside each one, not only in middleware, then validate every argument with the Zod schema, even when the UI already does.
-- Only the address in `ADMIN_EMAIL` may sign in. Do not add a second way to gain admin access without asking.
+- Only the verified GitHub email in `ADMIN_EMAIL` may sign in. Use `requireAdmin()` (pages and actions) or `getAdminSession()` (route handlers, where you return 401) from `src/lib/server/auth.ts`, and never read the session any other way.
+- Env-dependent gates must call `await connection()` first, or Cache Components prerenders the build-time result and keeps serving it.
+- Better Auth's tables are in `src/db/schema.ts`, generated with `npx auth@latest generate`. Regenerate and diff after upgrading it or adding a plugin.
+- Do not add a second way to gain admin access without asking.
 - Public pages render only the `published` version. Draft and archived versions must never reach a public route.
 - Uploads are untrusted. Check type and size, never serve a raw upload, and never execute one. Treat parsed or LLM-generated text as untrusted too, and never render it as HTML.
 - Secrets live in environment variables, never in the database, the content JSON, or logs. Never log or return secrets, tokens, or the contents of an uploaded resume.
@@ -105,7 +108,7 @@ This repo is a template other people will fork, so the core must stay easy to ru
 
 ## Dependencies
 
-- Look for an existing solution first: Next.js, zod, Drizzle, Auth.js, React Aria through Untitled UI, `motion`, `Intl`. Prefer a few lines of code to a new package.
+- Look for an existing solution first: Next.js, zod, Drizzle, Better Auth, React Aria through Untitled UI, `motion`, `Intl`. Prefer a few lines of code to a new package.
 - When proposing a package, say what it replaces, why the current stack falls short, and whether it ships to the browser.
 - Use npm, and commit `package-lock.json` with `package.json`.
 - Keep `next` and `eslint-config-next` on the same exact version.

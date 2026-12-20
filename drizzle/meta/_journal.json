@@ -8,6 +8,13 @@
       "when": 1797792904087,
       "tag": "0000_last_peter_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797798932065,
+      "tag": "0001_cynical_nemesis",
+      "breakpoints": true
     }
   ]
 }
