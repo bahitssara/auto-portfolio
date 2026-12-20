@@ -264,7 +264,7 @@ const BlurText = ({
   const exitDuration = stepDuration * 1.3;
   const exitStagger = stagger * 0.4;
 
-  const words = useMemo(() => text.split(''), [text]);
+  const words = useMemo(() => text.split(' '), [text]);
 
   const pieces = useMemo<Piece[]>(() => {
     const list: Piece[] = [];
@@ -275,7 +275,7 @@ const BlurText = ({
         return;
       }
       Array.from(word).forEach((char, c) => list.push({ word: w, content: char, key: `char-${w}-${c}` }));
-      if (!isLast) list.push({ word: w, content: '', key: `space-${w}` });
+      if (!isLast) list.push({ word: w, content: '\u00A0', key: `space-${w}` });
     });
     return list;
   }, [words, animateBy]);

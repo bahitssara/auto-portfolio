@@ -2,7 +2,7 @@
 
 An open-source, easily adaptable portfolio/resume site. Edit your content in the browser, or upload a resume and have it parsed into structured data. Content changes go live without redeploying.
 
-> **Status:** Phase 1 (foundation) complete. See [PLAN.md](PLAN.md) for the roadmap.
+> **Status:** Phase 1 (foundation) complete; phase 2 (public site) in progress. See [PLAN.md](PLAN.md) for the roadmap.
 
 ## Stack
 
@@ -38,8 +38,7 @@ npm run dev        # http://localhost:3000
 
 ```bash
 npx untitledui@latest add <component>                      # Untitled UI
-npx shadcn@latest add https://reactbits.dev/r/<Name>-TS-TW.json   # React Bits
-# then move React Bits output into src/components/reactbits/
+npx shadcn@latest add @react-bits/<Name>-TS-TW             # React Bits -> src/components/reactbits/
 ```
 
 ## License
