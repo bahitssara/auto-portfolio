@@ -1,6 +1,6 @@
 import BlurText from "@/components/reactbits/BlurText";
 import { Button } from "@/components/base/buttons/button";
-import { getPublishedPortfolio } from "@/lib/portfolio";
+import { getPublishedPortfolio } from "@/lib/server/portfolio";
 
 export default async function Home() {
   const portfolio = await getPublishedPortfolio();

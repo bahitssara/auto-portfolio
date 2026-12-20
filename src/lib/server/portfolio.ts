@@ -1,8 +1,10 @@
+import "server-only";
+
 import { cacheLife, cacheTag } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { portfolioVersions } from "@/db/schema";
-import { portfolioSchema, type Portfolio } from "./resume-schema";
+import { portfolioSchema, type Portfolio } from "@/lib/resume-schema";
 
 export const PORTFOLIO_TAG = "portfolio";
 
