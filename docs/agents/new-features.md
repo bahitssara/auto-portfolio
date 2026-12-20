@@ -46,6 +46,18 @@ type ProjectCardData = Pick<Project, "slug" | "name" | "description" | "tags">;
 4. Writes go to a draft. Only an explicit publish action changes what the public sees.
 5. Uploads: allow only the expected types, cap the size, store through the storage adapter in `src/lib/server`, and never serve the raw file back.
 
+## Editor field or section
+
+The admin editor is driven by one config, `src/components/admin/editor/sections.ts`. To make a schema field editable, add it to the right section there with its path (`work.0.name` style, relative to the row for repeatable rows) and a `kind`: `text`, `textarea`, `lines` (one per line), `csv` (comma separated) or `toggle`. Nothing else changes.
+
+- The editor state lives in `EditorProvider` (`editor/editor-provider.tsx`), mounted by `src/app/admin/(editor)/layout.tsx`. Edit pages and the preview share that layout, so Next keeps it mounted and edits survive moving between sections and to the preview and back. Keep any new editor route inside the `(editor)` group, and use `Link` or an Untitled UI `href` button for in-editor navigation, never a plain reload.
+- Fields are uncontrolled. Every input event copies the whole form into the provider (`src/lib/form-data.ts` turns it into the nested object the schema expects), and one Save sends the whole portfolio to `saveDraftAction`, which validates all of it. Rows and anything else that changes the form without an input event must call `useCommitOnChange` with the thing that changed.
+- Do not read a row's initial values from the live provider state after the first render. `RowsBlock` snapshots them once, because later renders return edited state and would prefill new rows with the wrong data.
+- Validation errors come back with the same paths as the field names, so they show on the right field, and the save bar links to sections that have errors.
+- Preview is disabled until a draft has been saved, and shows the saved draft, not unsaved edits.
+- Next keeps a few visited routes mounted but hidden (`Activity`) and drops older ones, so never rely on a page keeping its own state. The provider is what makes it reliable.
+- A new top-level section needs an entry in `sectionKeys` and `sectionConfigs`, a link in `admin-nav.tsx`, and a case in `sectionValue` in `src/app/admin/edit/actions.ts` if its form does not map straight onto the schema.
+
 ## Environment variable
 
 1. Add it to `.env.example` with a safe placeholder and a comment if its purpose is not obvious.

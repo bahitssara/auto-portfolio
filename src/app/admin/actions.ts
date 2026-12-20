@@ -21,10 +21,6 @@ async function run(task: () => Promise<versions.Result>, afterSuccess?: () => vo
   }
 }
 
-export async function createDraftAction(): Promise<ActionState> {
-  return run(() => versions.createDraft(), refresh);
-}
-
 export async function discardDraftAction(): Promise<ActionState> {
   return run(() => versions.discardDraft(), refresh);
 }

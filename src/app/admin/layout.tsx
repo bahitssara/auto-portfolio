@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="mx-auto min-h-screen max-w-3xl px-4 py-16 md:px-8">{children}</div>;
+  return <div className="mx-auto min-h-screen max-w-4xl px-4 py-16 md:px-8">{children}</div>;
 }

@@ -27,8 +27,9 @@ Never read `.env` files other than `.env.example`, and never bypass a Git hook w
 | Path                                  | Contents                                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `src/app`                             | Public routes. Server actions are in `actions.ts` next to their route                      |
-| `src/app/admin`                       | The admin area. Every page, route handler, and action checks the session itself            |
+| `src/app/admin`                       | The admin area. Every page, route handler, and action checks the session itself. `(editor)/` groups the edit pages and preview so they share editor state |
 | `src/app/api`                         | Route handlers for auth and uploads                                                        |
+| `src/components/admin`                | Admin-only components. `editor/` holds the editor state provider, forms and field config   |
 | `src/components`                      | Our components with named exports. See below                                               |
 | `src/components/sections`             | One component per portfolio section (hero, work, projects, ...), chosen by `settings`      |
 | `src/components/base`, `application`, `marketing`, `foundations`, `shared-assets` | Untitled UI components, added with its CLI    |

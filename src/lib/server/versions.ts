@@ -56,18 +56,6 @@ export async function getEditorData(): Promise<{ data: Portfolio; isDraft: boole
   return published ? { data: portfolioSchema.parse(published.data), isDraft: false } : null;
 }
 
-/** Starts a draft from the published version. Does nothing if a draft already exists. */
-export async function createDraft(): Promise<Result<{ created: boolean }>> {
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select({ id: versions.id }).from(versions).where(eq(versions.status, "draft")).limit(1);
-    if (existing) return { ok: true, created: false };
-    const [published] = await tx.select().from(versions).where(eq(versions.status, "published")).limit(1);
-    if (!published) return { ok: false, error: "Nothing is published yet to start a draft from." };
-    await tx.insert(versions).values({ status: "draft", source: "manual", data: portfolioSchema.parse(published.data) });
-    return { ok: true, created: true };
-  });
-}
-
 /** Validates and saves the draft, creating it if needed. `source` only applies when a new draft is created. */
 export async function saveDraft(input: unknown, source: "manual" | "upload" = "manual"): Promise<Result> {
   const parsed = portfolioSchema.safeParse(input);
