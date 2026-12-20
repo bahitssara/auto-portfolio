@@ -1,0 +1,46 @@
+{
+  "name": "auto-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx scripts/seed.mts",
+    "typecheck": "tsc --noEmit",
+    "setup": "npm run db:migrate && npm run db:seed"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@react-stately/utils": "^3.12.1",
+    "@tailwindcss/typography": "^0.5.20",
+    "@untitledui/icons": "^0.0.23",
+    "drizzle-orm": "^0.45.4",
+    "input-otp": "^1.5.0",
+    "motion": "^12.43.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-aria-components": "^1.23.0",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss-animate": "^1.0.7",
+    "tailwindcss-react-aria-components": "^2.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "postcss": "^8.5.35",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,99 @@
+import { z } from "zod";
+
+/**
+ * Single source of truth for portfolio content.
+ * Based on the JSON Resume schema (https://jsonresume.org/schema),
+ * extended with portfolio-specific fields (project case studies, tags, images).
+ * The DB, admin forms, resume parser output and page rendering all use this.
+ */
+
+const date = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, "Use YYYY, YYYY-MM or YYYY-MM-DD");
+const url = z.string().url();
+
+export const profileSchema = z.object({
+  network: z.string().min(1),
+  username: z.string().optional(),
+  url,
+});
+
+export const basicsSchema = z.object({
+  name: z.string().min(1),
+  label: z.string().optional(), // e.g. "Staff Software Engineer"
+  email: z.string().email().optional(),
+  phone: z.string().optional(),
+  url: url.optional(),
+  summary: z.string().optional(),
+  image: z.string().optional(), // storage key or URL
+  location: z
+    .object({
+      city: z.string().optional(),
+      region: z.string().optional(),
+      countryCode: z.string().optional(),
+    })
+    .optional(),
+  profiles: z.array(profileSchema).default([]),
+});
+
+export const workSchema = z.object({
+  name: z.string().min(1), // company
+  position: z.string().min(1),
+  url: url.optional(),
+  location: z.string().optional(),
+  startDate: date,
+  endDate: date.optional(), // omitted = present
+  summary: z.string().optional(),
+  highlights: z.array(z.string()).default([]),
+});
+
+export const educationSchema = z.object({
+  institution: z.string().min(1),
+  area: z.string().optional(),
+  studyType: z.string().optional(),
+  startDate: date.optional(),
+  endDate: date.optional(),
+  score: z.string().optional(),
+});
+
+export const skillSchema = z.object({
+  name: z.string().min(1), // category, e.g. "Frontend"
+  keywords: z.array(z.string()).default([]),
+});
+
+export const projectSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase-with-dashes"),
+  name: z.string().min(1),
+  description: z.string().optional(), // short blurb for cards
+  body: z.string().optional(), // markdown case study
+  url: url.optional(),
+  repo: url.optional(),
+  startDate: date.optional(),
+  endDate: date.optional(),
+  tags: z.array(z.string()).default([]),
+  images: z.array(z.string()).default([]),
+  featured: z.boolean().default(false),
+  highlights: z.array(z.string()).default([]),
+});
+
+export const settingsSchema = z.object({
+  siteTitle: z.string().default("Portfolio"),
+  accent: z.string().default("brand"),
+  sectionOrder: z
+    .array(z.enum(["about", "work", "projects", "skills", "education", "contact"]))
+    .default(["about", "work", "projects", "skills", "education", "contact"]),
+  hiddenSections: z
+    .array(z.enum(["about", "work", "projects", "skills", "education", "contact"]))
+    .default([]),
+});
+
+export const portfolioSchema = z.object({
+  basics: basicsSchema,
+  work: z.array(workSchema).default([]),
+  education: z.array(educationSchema).default([]),
+  skills: z.array(skillSchema).default([]),
+  projects: z.array(projectSchema).default([]),
+  settings: settingsSchema.default(() => settingsSchema.parse({})),
+});
+
+export type Portfolio = z.infer<typeof portfolioSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Work = z.infer<typeof workSchema>;
