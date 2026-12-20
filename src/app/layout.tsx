@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { AppRouterProvider } from "@/components/router-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} dark-mode scroll-smooth`}>
-      <body className="min-h-screen bg-primary text-primary antialiased">{children}</body>
+      <body className="min-h-screen bg-primary text-primary antialiased"><AppRouterProvider>{children}</AppRouterProvider></body>
     </html>
   );
 }
