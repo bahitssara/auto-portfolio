@@ -85,9 +85,10 @@ Files in `src/components/base`, `application`, `marketing`, `foundations`, `shar
 
 1. Start with no uncommitted changes in those folders, `src/styles`, or `package.json`, so that anything replaced can be restored. If there are some, ask the user first.
 2. Run `npx untitledui@latest add <name>` without `--overwrite`. Never use `-o`.
-3. For React Bits, run `npx shadcn@latest add https://reactbits.dev/r/<Name>-TS-TW.json`, then move the file into `src/components/reactbits/`. It is added under `src/components` otherwise.
+3. For React Bits, run `npx shadcn@latest add @react-bits/<Name>-TS-TW`, the documented install. `components.json` sends it to `src/components/reactbits/`. Keep `"cssVariables": true` there: with `false`, the CLI rewrites the component's string literals and corrupts the code (`split(' ')` became `split('')`, `rgba(255, 255, 255, 0.08)` lost a value). The CLI only adds the files and any packages the component needs, so it is a dependency change: ask first. Run it only for React Bits. Untitled UI components come from its own CLI.
 4. Run `git status` and `git diff`. Only new files should appear in those folders. Check any change to `src/styles` or `package.json`.
-5. Delete files a new component brought that nothing uses, such as example data or icon sets.
+5. For React Bits, compare the new file with the registry source (`curl -s https://reactbits.dev/r/<Name>-TS-TW.json`, field `files[0].content`) if anything looks off.
+6. Delete files a new component brought that nothing uses, such as example data or icon sets.
 
 Make site-specific changes in this order: theme values in `src/styles/theme.css`, then a wrapper in `src/components`, then a new variant in the component's style object. Change a vendored component's existing classes or behavior only when none of those work. This keeps later updates easy to merge.
 
