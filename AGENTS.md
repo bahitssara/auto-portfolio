@@ -122,7 +122,8 @@ This repo is a template other people will fork, so the core must stay easy to ru
 
 ## Commits and pull requests
 
-- Branch from the latest `main` as `type/short-description`, for example `feat/projects-section`. Pull requests target `main`.
+- Do not push to `main` or `staging` directly. Branch from the latest `staging` as `type/short-description`, for example `feat/projects-section`, and open a pull request into `staging`. To release, open a pull request from `staging` into `main`.
+- Your branch must contain the latest `staging` before you push it. Fetch, then merge `origin/staging`, and ask the user first if the merge is not clean.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `docs`, `refactor`, `chore`, and so on, with a short imperative summary. No hook enforces this yet.
 - Keep one purpose per commit and per pull request. Leave unrelated cleanup out and mention it instead.
 - Commit a database change together with its migration.

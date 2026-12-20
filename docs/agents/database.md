@@ -20,8 +20,9 @@ Adding, removing, or renaming a table or column, or changing a column's type, ne
 2. Run `npm run db:generate`. Read the SQL it wrote in `drizzle/`. It should contain your change and nothing else.
 3. Apply it to the local database with `npm run db:migrate`. See Ask first in `AGENTS.md` if `DATABASE_URL` is not the local file.
 4. Commit the SQL file and `drizzle/meta` with the code.
+5. If `staging` gained a migration while yours was unmerged, merge `staging`, delete your migration files, and generate yours again. Each snapshot describes the whole schema, so a stale one would miss the other change.
 
-Never edit or delete a migration that has been merged to `main`. Add a new one. SQLite cannot alter every column in place, so drizzle-kit may rebuild a table: tell the user before you write a migration that drops or rewrites data.
+Never edit or delete a migration that has been merged to `staging`. Add a new one. SQLite cannot alter every column in place, so drizzle-kit may rebuild a table: tell the user before you write a migration that drops or rewrites data.
 
 Migrations must be safe for forks that upgrade later:
 
