@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getAnthropic, llmModel } from "@/lib/server/anthropic/client";
 import { ResumeError } from "./errors";
-import { extractionSchema, type Extraction } from "@/lib/resume-extraction-schema";
+import { extractionSchema, type Extraction } from "./extraction-schema";
 
 const system = `You extract structured data from a resume for a personal portfolio website.
 

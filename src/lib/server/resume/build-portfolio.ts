@@ -2,7 +2,7 @@ import "server-only";
 
 import { portfolioSchema, type Portfolio } from "@/lib/resume-schema";
 import { ResumeError } from "./errors";
-import type { Extraction } from "@/lib/resume-extraction-schema";
+import type { Extraction } from "./extraction-schema";
 
 const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 

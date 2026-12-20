@@ -11,8 +11,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.mts",
     "typecheck": "next typegen && tsc --noEmit",
-    "setup": "npm run db:migrate && npm run db:seed",
-    "check:anthropic": "tsx --env-file=.env scripts/check-anthropic.mts"
+    "setup": "npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
