@@ -15,6 +15,13 @@
       "when": 1797798932065,
       "tag": "0001_cynical_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797801249324,
+      "tag": "0002_glorious_the_phantom",
+      "breakpoints": true
     }
   ]
 }

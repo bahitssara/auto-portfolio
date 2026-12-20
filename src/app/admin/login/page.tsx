@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { AuthErrorNotice } from "@/components/admin/auth-error-notice";
+import { ErrorNotice } from "@/components/admin/error-notice";
 import { SignInButton } from "@/components/admin/sign-in-button";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { authIsConfigured, getAdminSession } from "@/lib/server/auth";
@@ -40,7 +40,7 @@ async function Login({ searchParams }: Pick<PageProps<"/admin/login">, "searchPa
       <p className="mt-3 text-md text-tertiary">Sign in with the GitHub account for the owner of this site.</p>
       {message && (
         <div className="mt-6">
-          <AuthErrorNotice message={message} />
+          <ErrorNotice message={message} />
         </div>
       )}
       <div className="mt-8">

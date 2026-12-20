@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { Portfolio } from "@/lib/resume-schema";
 
 /**
@@ -11,20 +11,28 @@ import type { Portfolio } from "@/lib/resume-schema";
  *         "published" -> what the public site renders (at most one live row)
  *         "archived"  -> previously published, kept for history/rollback
  */
-export const portfolioVersions = sqliteTable("portfolio_versions", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  status: text("status", { enum: ["draft", "published", "archived"] })
-    .notNull()
-    .default("draft"),
-  source: text("source", { enum: ["manual", "upload", "seed"] })
-    .notNull()
-    .default("manual"),
-  data: text("data", { mode: "json" }).$type<Portfolio>().notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`(unixepoch())`),
-  publishedAt: integer("published_at", { mode: "timestamp" }),
-});
+export const portfolioVersions = sqliteTable(
+  "portfolio_versions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    status: text("status", { enum: ["draft", "published", "archived"] })
+      .notNull()
+      .default("draft"),
+    source: text("source", { enum: ["manual", "upload", "seed"] })
+      .notNull()
+      .default("manual"),
+    data: text("data", { mode: "json" }).$type<Portfolio>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    publishedAt: integer("published_at", { mode: "timestamp" }),
+  },
+  (t) => [
+    // The database itself guarantees at most one draft and one published version.
+    uniqueIndex("portfolio_versions_one_draft").on(t.status).where(sql`${t.status} = 'draft'`),
+    uniqueIndex("portfolio_versions_one_published").on(t.status).where(sql`${t.status} = 'published'`),
+  ],
+);
 
 export type PortfolioVersionRow = typeof portfolioVersions.$inferSelect;
 

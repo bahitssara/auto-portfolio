@@ -36,8 +36,12 @@ When stored documents must change shape, write a script in `scripts/` that reads
 
 ## Versions and publishing
 
-- Statuses are `draft`, `published`, and `archived`. At most one row is `published`.
-- Publishing is one transaction: archive the current published row, mark the draft `published` with `publishedAt`, then call `updateTag(PORTFOLIO_TAG)`.
+All of this lives in `src/lib/server/versions.ts`. Use those functions. Do not write to `portfolio_versions` from anywhere else.
+
+- Statuses are `draft`, `published`, and `archived`. Partial unique indexes make the database refuse a second draft or a second published row.
+- `createDraft`, `saveDraft`, `discardDraft`, `publishDraft`, and `draftFromVersion` (rollback) return `{ ok: true }` or `{ ok: false, error, issues? }`. `saveDraft` validates with the Zod schema and returns field paths in `issues` for forms.
+- `publishDraft` is one transaction: archive the current published row, promote the draft. It re-validates the draft first, so stored JSON that predates a schema change is never published.
+- The server action that calls `publishDraft` must then call `updateTag(PORTFOLIO_TAG)`. `updateTag` only works in a server action, which is why it is not inside `versions.ts`. Actions in `src/app/admin/actions.ts` show the pattern: `requireAdmin()` first, outside the `try`.
 - Never edit a published row in place. Edit a draft and publish it, so a bad edit can be rolled back.
 - Public code reads only through `getPublishedPortfolio`.
 

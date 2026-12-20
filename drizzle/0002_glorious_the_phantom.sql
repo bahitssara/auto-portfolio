@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX `portfolio_versions_one_draft` ON `portfolio_versions` (`status`) WHERE "portfolio_versions"."status" = 'draft';--> statement-breakpoint
+CREATE UNIQUE INDEX `portfolio_versions_one_published` ON `portfolio_versions` (`status`) WHERE "portfolio_versions"."status" = 'published';
