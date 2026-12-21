@@ -9,11 +9,19 @@ export const maxDuration = 120;
 
 const fail = (error: string, status: number, code?: string) => Response.json({ error, code }, { status });
 
-/** Cookie sessions are SameSite=Lax, which already blocks cross-site form posts. This also requires the Origin to be this site. */
+/**
+ * Cookie sessions are SameSite=Lax, which already blocks cross-site form posts. This also requires the Origin to be this site.
+ * BETTER_AUTH_URL is the site's public URL, which proxies can't rewrite the way they rewrite Host and X-Forwarded-Host.
+ */
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  return Boolean(origin && host && new URL(origin).host === host);
+  const site = process.env.BETTER_AUTH_URL;
+  if (!origin || !site) return false;
+  try {
+    return new URL(origin).host === new URL(site).host;
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(request: Request) {
