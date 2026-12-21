@@ -3,12 +3,20 @@
   "style": "default",
   "rsc": true,
   "tsx": true,
-  "tailwind": { "config": "", "css": "src/styles/globals.css", "baseColor": "neutral", "cssVariables": false },
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
   "aliases": {
-    "components": "@/components",
-    "utils": "@/utils/cx",
+    "components": "@/components/reactbits",
     "ui": "@/components/reactbits",
+    "utils": "@/utils/cx",
     "lib": "@/lib",
     "hooks": "@/hooks"
+  },
+  "registries": {
+    "@react-bits": "https://reactbits.dev/r/{name}.json"
   }
 }

@@ -46,6 +46,27 @@ type ProjectCardData = Pick<Project, "slug" | "name" | "description" | "tags">;
 4. Writes go to a draft. Only an explicit publish action changes what the public sees.
 5. Uploads: allow only the expected types, cap the size, store through the storage adapter in `src/lib/server`, and never serve the raw file back.
 
+## Editor field or section
+
+The admin editor is driven by one config, `src/components/admin/editor/sections.ts`. To make a schema field editable, add it to the right section there with its path (`work.0.name` style, relative to the row for repeatable rows) and a `kind`: `text`, `textarea`, `lines` (one per line), `csv` (comma separated) or `toggle`. Nothing else changes.
+
+- The editor state lives in `EditorProvider` (`editor/editor-provider.tsx`), mounted by `src/app/admin/(editor)/layout.tsx`. Edit pages and the preview share that layout, so Next keeps it mounted and edits survive moving between sections and to the preview and back. Keep any new editor route inside the `(editor)` group, and use `Link` or an Untitled UI `href` button for in-editor navigation, never a plain reload.
+- Fields are uncontrolled. Every input event copies the whole form into the provider (`src/lib/form-data.ts` turns it into the nested object the schema expects), and one Save sends the whole portfolio to `saveDraftAction`, which validates all of it. Rows and anything else that changes the form without an input event must call `useCommitOnChange` with the thing that changed.
+- Do not read a row's initial values from the live provider state after the first render. `RowsBlock` snapshots them once, because later renders return edited state and would prefill new rows with the wrong data.
+- Validation errors come back with the same paths as the field names, so they show on the right field, and the save bar links to sections that have errors.
+- Preview is disabled until a draft has been saved, and shows the saved draft, not unsaved edits.
+- Next keeps a few visited routes mounted but hidden (`Activity`) and drops older ones, so never rely on a page keeping its own state. The provider is what makes it reliable.
+- A new top-level section needs an entry in `sectionKeys` and `sectionConfigs`, a link in `admin-nav.tsx`, and a case in `sectionValue` in `src/app/admin/edit/actions.ts` if its form does not map straight onto the schema.
+
+## Resume import
+
+Code is in `src/lib/server/resume/` and the route is `src/app/api/admin/resume/route.ts`. The pipeline is `extract-text.ts` (type decided from the file's bytes, size and page caps) -> `parse-resume.ts` (Claude, structured output) -> `build-portfolio.ts` (convert to the real schema) -> `replaceDraft`.
+
+- The model fills `extraction-schema.ts`, which is deliberately loose (plain strings). `build-portfolio.ts` normalizes dates and links, makes slugs, then validates against `portfolioSchema` and repairs one problem at a time: a bad optional value is dropped, an entry missing something required is skipped, and every change becomes a warning shown to the user. When you add a field to the portfolio schema, decide whether the import should fill it, and add it to both schemas and `toCandidate`.
+- `parse-resume.ts` uses `messages.create`, not `messages.parse`, so `stop_reason` (refusal, truncation) is checked before the reply is decoded. Only `ResumeError` messages are shown to users. Anything else is logged by error name and replaced with a generic message, and the document text is never logged.
+- The import never overwrites a draft unless the request says `replace`, and the check happens before any model call so a refused import costs nothing. One import runs at a time.
+- Tests use a mock Anthropic server via `ANTHROPIC_BASE_URL`. Never point a test at the real API.
+
 ## Environment variable
 
 1. Add it to `.env.example` with a safe placeholder and a comment if its purpose is not obvious.
@@ -85,9 +106,10 @@ Files in `src/components/base`, `application`, `marketing`, `foundations`, `shar
 
 1. Start with no uncommitted changes in those folders, `src/styles`, or `package.json`, so that anything replaced can be restored. If there are some, ask the user first.
 2. Run `npx untitledui@latest add <name>` without `--overwrite`. Never use `-o`.
-3. For React Bits, run `npx shadcn@latest add https://reactbits.dev/r/<Name>-TS-TW.json`, then move the file into `src/components/reactbits/`. It is added under `src/components` otherwise.
+3. For React Bits, run `npx shadcn@latest add @react-bits/<Name>-TS-TW`, the documented install. `components.json` sends it to `src/components/reactbits/`. Keep `"cssVariables": true` there: with `false`, the CLI rewrites the component's string literals and corrupts the code (`split(' ')` became `split('')`, `rgba(255, 255, 255, 0.08)` lost a value). The CLI only adds the files and any packages the component needs, so it is a dependency change: ask first. Run it only for React Bits. Untitled UI components come from its own CLI.
 4. Run `git status` and `git diff`. Only new files should appear in those folders. Check any change to `src/styles` or `package.json`.
-5. Delete files a new component brought that nothing uses, such as example data or icon sets.
+5. For React Bits, compare the new file with the registry source (`curl -s https://reactbits.dev/r/<Name>-TS-TW.json`, field `files[0].content`) if anything looks off.
+6. Delete files a new component brought that nothing uses, such as example data or icon sets.
 
 Make site-specific changes in this order: theme values in `src/styles/theme.css`, then a wrapper in `src/components`, then a new variant in the component's style object. Change a vendored component's existing classes or behavior only when none of those work. This keeps later updates easy to merge.
 

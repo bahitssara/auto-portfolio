@@ -1,6 +1,6 @@
 # auto-portfolio
 
-An open-source, easily adaptable portfolio/resume site: Next.js App Router, SQLite/libSQL with Drizzle, Auth.js for the single admin, Untitled UI and React Bits for the UI. The owner edits content in `/admin` or uploads a resume that is parsed into a draft. Content changes go live without a redeploy.
+An open-source, easily adaptable portfolio/resume site: Next.js App Router, SQLite/libSQL with Drizzle, Better Auth (GitHub sign-in) for the single admin, Untitled UI and React Bits for the UI. The owner edits content in `/admin` or uploads a resume that is parsed into a draft. Content changes go live without a redeploy.
 
 Anyone should be able to fork it and run their own portfolio cheaply. `PLAN.md` is the roadmap and the record of decisions, and `README.md` is the source of truth for setup. This file adds what an agent needs on top of them.
 
@@ -27,14 +27,15 @@ Never read `.env` files other than `.env.example`, and never bypass a Git hook w
 | Path                                  | Contents                                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `src/app`                             | Public routes. Server actions are in `actions.ts` next to their route                      |
-| `src/app/admin`                       | The admin area. Every page, route handler, and action checks the session itself            |
+| `src/app/admin`                       | The admin area. Every page, route handler, and action checks the session itself. `(editor)/` groups the edit pages and preview so they share editor state |
 | `src/app/api`                         | Route handlers for auth and uploads                                                        |
+| `src/components/admin`                | Admin-only components. `editor/` holds the editor state provider, forms and field config   |
 | `src/components`                      | Our components with named exports. See below                                               |
 | `src/components/sections`             | One component per portfolio section (hero, work, projects, ...), chosen by `settings`      |
 | `src/components/base`, `application`, `marketing`, `foundations`, `shared-assets` | Untitled UI components, added with its CLI    |
 | `src/components/reactbits`            | React Bits components, added with the shadcn registry. Effects only                        |
 | `src/lib`                             | Helpers that are safe to use anywhere: `resume-schema.ts`, formatting, ...                 |
-| `src/lib/server`                      | Server-only helpers by subject: `portfolio.ts`, `auth.ts`, `storage.ts`, `parser.ts`, ...  |
+| `src/lib/server`                      | Server-only helpers by subject: `portfolio.ts`, `auth.ts`, `versions.ts`, `anthropic/`, `resume/`, ... |
 | `src/db`                              | Drizzle schema and client. Also loaded by scripts outside Next.js                          |
 | `src/styles`                          | The Untitled UI theme. `theme.css` holds the design tokens                                 |
 | `src/utils`                           | Untitled UI's `cx` and `is-react-component`. Do not add our helpers here                   |
@@ -85,9 +86,15 @@ src/components/
 
 ## Content and access
 
-- The public site is read-only and cacheable. Every write goes through `/admin`, behind the Auth.js session.
+- The public site is read-only and cacheable. Every write goes through `/admin`, behind the Better Auth session.
 - Server actions and route handlers are public endpoints. Check the session inside each one, not only in middleware, then validate every argument with the Zod schema, even when the UI already does.
-- Only the address in `ADMIN_EMAIL` may sign in. Do not add a second way to gain admin access without asking.
+- Only the verified GitHub email in `ADMIN_EMAIL` may sign in. Use `requireAdmin()` (pages and actions) or `getAdminSession()` (route handlers, where you return 401) from `src/lib/server/auth.ts`, and never read the session any other way.
+- Env-dependent gates must call `await connection()` first, or Cache Components prerenders the build-time result and keeps serving it.
+- Better Auth's tables are in `src/db/schema.ts`, generated with `npx auth@latest generate`. Regenerate and diff after upgrading it or adding a plugin.
+- Do not add a second way to gain admin access without asking.
+- Uploaded files and everything extracted from them or returned by the model are untrusted. Resume import reads the file in memory and never stores it, sends the text to the model only as data in the user turn, constrains the answer with a schema, then rebuilds it through `src/lib/server/resume/build-portfolio.ts` against the real portfolio schema. Keep it that way: no writing uploads to disk, no logging resume text, no tools for the model, no rendering model output as HTML.
+- Link fields in the schema accept only `http://` and `https://`. Do not loosen that, because a `javascript:` link from imported text would become a live link.
+- An `APIError` thrown from a Better Auth hook needs a `code` in its body, or the OAuth callback returns raw JSON instead of redirecting to the login page. Add the code to `src/lib/auth-errors.ts` with a message we wrote, and never show the provider's own `error_description`.
 - Public pages render only the `published` version. Draft and archived versions must never reach a public route.
 - Uploads are untrusted. Check type and size, never serve a raw upload, and never execute one. Treat parsed or LLM-generated text as untrusted too, and never render it as HTML.
 - Secrets live in environment variables, never in the database, the content JSON, or logs. Never log or return secrets, tokens, or the contents of an uploaded resume.
@@ -105,7 +112,7 @@ This repo is a template other people will fork, so the core must stay easy to ru
 
 ## Dependencies
 
-- Look for an existing solution first: Next.js, zod, Drizzle, Auth.js, React Aria through Untitled UI, `motion`, `Intl`. Prefer a few lines of code to a new package.
+- Look for an existing solution first: Next.js, zod, Drizzle, Better Auth, React Aria through Untitled UI, `motion`, `Intl`. Prefer a few lines of code to a new package.
 - When proposing a package, say what it replaces, why the current stack falls short, and whether it ships to the browser.
 - Use npm, and commit `package-lock.json` with `package.json`.
 - Keep `next` and `eslint-config-next` on the same exact version.
@@ -122,7 +129,8 @@ This repo is a template other people will fork, so the core must stay easy to ru
 
 ## Commits and pull requests
 
-- Branch from the latest `main` as `type/short-description`, for example `feat/projects-section`. Pull requests target `main`.
+- Do not push to `main` or `staging` directly. Branch from the latest `staging` as `type/short-description`, for example `feat/projects-section`, and open a pull request into `staging`. To release, open a pull request from `staging` into `main`.
+- Your branch must contain the latest `staging` before you push it. Fetch, then merge `origin/staging`, and ask the user first if the merge is not clean.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `docs`, `refactor`, `chore`, and so on, with a short imperative summary. No hook enforces this yet.
 - Keep one purpose per commit and per pull request. Leave unrelated cleanup out and mention it instead.
 - Commit a database change together with its migration.

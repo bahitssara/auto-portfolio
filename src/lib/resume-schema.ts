@@ -7,8 +7,16 @@ import { z } from "zod";
  * The DB, admin forms, resume parser output and page rendering all use this.
  */
 
-const date = z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, "Use YYYY, YYYY-MM or YYYY-MM-DD");
-const url = z.string().url();
+// The pages format dates with Intl, which throws on an impossible date such as 2022-13 or 2023-02-31.
+function isRealDate(value: string) {
+  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(value)) return false;
+  const [year, month = 1, day = 1] = value.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+const date = z.string().refine(isRealDate, "Use a real date as YYYY, YYYY-MM or YYYY-MM-DD");
+// Only web links. z.url() alone also accepts javascript: and data: URLs, and imported resume text is untrusted.
+const url = z.string().url().refine((value) => /^https?:\/\//i.test(value), "Use a link that starts with http:// or https://");
 
 export const profileSchema = z.object({
   network: z.string().min(1),
@@ -90,7 +98,17 @@ export const portfolioSchema = z.object({
   work: z.array(workSchema).default([]),
   education: z.array(educationSchema).default([]),
   skills: z.array(skillSchema).default([]),
-  projects: z.array(projectSchema).default([]),
+  // Each project has its own page at /projects/<slug>, so a repeated slug would hide one of them.
+  projects: z
+    .array(projectSchema)
+    .default([])
+    .superRefine((projects, ctx) => {
+      const seen = new Set<string>();
+      projects.forEach((project, index) => {
+        if (seen.has(project.slug)) ctx.addIssue({ code: "custom", path: [index, "slug"], message: "Another project already uses this slug" });
+        seen.add(project.slug);
+      });
+    }),
   settings: settingsSchema.default(() => settingsSchema.parse({})),
 });
 

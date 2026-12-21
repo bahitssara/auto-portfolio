@@ -19,7 +19,7 @@ Status: **Draft for review.** No code has been written yet.
 | Styling | Tailwind v4, **Untitled UI React** + **React Bits** |
 | Database | **SQLite via libSQL**, accessed with **Drizzle ORM** |
 | Validation / schema | **Zod**, based on the **JSON Resume** schema, extended for projects |
-| Auth | **Auth.js** with OAuth (GitHub/Google) and a single-admin email allowlist |
+| Auth | **Better Auth** with GitHub OAuth and a single-admin email allowlist (chosen over Auth.js: v5 is still beta and looks stalled) |
 | File storage | Local disk by default; any S3-compatible bucket optionally |
 | Resume parsing | PDF/DOCX text extraction, then LLM structured output (Claude API), **optional, bring-your-own API key** |
 | License | **MIT** |
@@ -31,7 +31,7 @@ Status: **Draft for review.** No code has been written yet.
 ```
 Browser ──► Next.js app (public pages: cached, read-only)
               │
-              ├── /admin  (Auth.js session required)
+              ├── /admin  (Better Auth session required)
               │     ├── content editor (forms validated by Zod)
               │     ├── resume upload ──► parse ──► DRAFT ──► review/diff ──► publish
               │     └── publish ──► revalidateTag() ──► live site updates in seconds
@@ -102,7 +102,7 @@ Each phase ends in something runnable and reviewable.
 
 1. **Foundation**: Next.js + TypeScript + Tailwind, Untitled UI and React Bits setup, Drizzle + SQLite, Zod schema, seed data, MIT license, `.env.example`.
 2. **Public site**: Portfolio pages rendered from the DB, cached with tags; hero and animated sections; responsive and reduced-motion friendly.
-3. **Auth + admin editing**: Auth.js OAuth with allowlist, `/admin` editor, draft/publish, `revalidateTag` on publish.
+3. **Auth + admin editing**: Better Auth GitHub OAuth with allowlist, `/admin` editor, draft/publish, `revalidateTag` on publish.
 4. **Resume upload + parsing**: storage adapter, extraction, LLM structured output, review/diff UI.
 5. **Containerize**: Dockerfile (standalone output), Compose + Caddy, Litestream backup docs, README quick start.
 6. **Optional deploy targets**: Vercel/Cloudflare guide; AWS Terraform; Helm chart + EKS walk-through (ECR, ALB controller, Argo CD, GitHub Actions with OIDC).
