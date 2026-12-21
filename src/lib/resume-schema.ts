@@ -98,7 +98,17 @@ export const portfolioSchema = z.object({
   work: z.array(workSchema).default([]),
   education: z.array(educationSchema).default([]),
   skills: z.array(skillSchema).default([]),
-  projects: z.array(projectSchema).default([]),
+  // Each project has its own page at /projects/<slug>, so a repeated slug would hide one of them.
+  projects: z
+    .array(projectSchema)
+    .default([])
+    .superRefine((projects, ctx) => {
+      const seen = new Set<string>();
+      projects.forEach((project, index) => {
+        if (seen.has(project.slug)) ctx.addIssue({ code: "custom", path: [index, "slug"], message: "Another project already uses this slug" });
+        seen.add(project.slug);
+      });
+    }),
   settings: settingsSchema.default(() => settingsSchema.parse({})),
 });
 
