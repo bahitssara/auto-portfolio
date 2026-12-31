@@ -37,6 +37,7 @@ Never read `.env` files other than `.env.example`, and never bypass a Git hook w
 | `src/lib`                             | Helpers that are safe to use anywhere: `resume-schema.ts`, formatting, ...                 |
 | `src/lib/server`                      | Server-only helpers by subject: `portfolio.ts`, `auth.ts`, `versions.ts`, `anthropic/`, `resume/`, ... |
 | `src/db`                              | Drizzle schema and client. Also loaded by scripts outside Next.js                          |
+| `src/fonts`                           | One folder per font role. `next.config.ts` aliases `@/fonts/<role>` to its local, Google, or Inter loader. Never import a loader directly |
 | `src/styles`                          | The Untitled UI theme. `theme.css` holds the design tokens                                 |
 | `src/utils`                           | Untitled UI's `cx` and `is-react-component`. Do not add our helpers here                   |
 | `drizzle`                             | Generated migrations                                                                       |
@@ -51,7 +52,7 @@ Do not hand-edit `drizzle/meta/*` or anything under `.next/`. Regenerate them.
 
 ```text
 src/components/
-  nav-bar.tsx             a component with no parts of its own
+  site-footer.tsx         a component with no parts of its own
   sections/
     projects/
       index.tsx           a section with parts

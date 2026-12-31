@@ -1,7 +1,9 @@
 @theme {
     /* FONT FAMILY */
-    --font-body: var(--font-inter, "Inter"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    --font-display: var(--font-inter, "Inter"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-body: var(--font-body-face, "Urbanist"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-display: var(--font-body-face, "Urbanist"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    /* Only the nav's brand link uses this. Headings use the display font. */
+    --font-brand: var(--font-brand-face, "Major Mono Display"), ui-monospace, monospace;
     --font-mono: ui-monospace, "Roboto Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
     /* FONT SIZE */
@@ -42,8 +44,15 @@
     --text-display-2xl--line-height: calc(var(--spacing) * 22.5);
     --text-display-2xl--letter-spacing: -1.44px;
 
+    /* Scales with the viewport so the hero name can span the full width. */
+    --text-display-hero: clamp(3rem, 12vw, 10rem);
+    --text-display-hero--line-height: 0.95;
+    --text-display-hero--letter-spacing: -0.03em;
+
     /* MAX WIDTH */
     --max-width-container: 1280px;
+    /* The nav and hero sit slightly wider than the sections below them. */
+    --max-width-container-wide: 1450px;
 
     /* BREAKPOINTS */
     --breakpoint-xxs: 320px;
@@ -69,6 +78,8 @@
     --shadow-lg: 0px 12px 16px -4px rgba(0, 0, 0, 0.08), 0px 4px 6px -2px rgba(0, 0, 0, 0.03), 0px 2px 2px -1px rgba(0, 0, 0, 0.04);
     --shadow-xl: 0px 20px 24px -4px rgba(0, 0, 0, 0.08), 0px 8px 8px -4px rgba(0, 0, 0, 0.03), 0px 3px 3px -1.5px rgba(0, 0, 0, 0.04);
     --shadow-2xl: 0px 24px 48px -12px rgba(0, 0, 0, 0.18), 0px 4px 4px -2px rgba(0, 0, 0, 0.04);
+    --shadow-glow-brand: 0 0 calc(var(--spacing) * 3) 0 color-mix(in srgb, var(--color-border-brand) 50%, transparent);
+    --shadow-card: 0 1px 2px rgb(12 22 24 / 0.05), 0 16px 32px -20px rgb(12 22 24 / 0.2);
     --shadow-3xl: 0px 32px 64px -12px rgba(0, 0, 0, 0.14), 0px 5px 5px -2.5px rgba(0, 0, 0, 0.04);
 
     --shadow-skeuomorphic: 0px 0px 0px 1px rgba(0, 0, 0, 0.18) inset, 0px -2px 0px 0px rgba(0, 0, 0, 0.05) inset;
@@ -90,6 +101,8 @@
     /* ANIMATIONS */
     --animate-marquee: marquee 60s linear infinite;
     --animate-caret-blink: caret-blink 1s infinite;
+    --animate-glow-ring: glow-ring 1.8s ease-out;
+    --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
     @keyframes marquee {
         0% {
@@ -97,6 +110,33 @@
         }
         100% {
             transform: translateX(-100%);
+        }
+    }
+
+    @keyframes glow-ring {
+        0%,
+        30% {
+            box-shadow:
+                0 0 0 calc(var(--spacing) * 0.5) var(--color-border-brand),
+                0 0 calc(var(--spacing) * 8) 0 var(--color-border-brand);
+        }
+        100% {
+            box-shadow:
+                0 0 0 calc(var(--spacing) * 0.5) transparent,
+                0 0 calc(var(--spacing) * 8) 0 transparent;
+        }
+    }
+
+    /* The clip travels with the text (its bottom inset tracks the offset), which masks it without an overflow-hidden
+       wrapper that would cut off descenders. */
+    @keyframes rise {
+        from {
+            transform: translateY(100%);
+            clip-path: inset(-25% -25% 100% -25%);
+        }
+        to {
+            transform: translateY(0);
+            clip-path: inset(-25% -25% -25% -25%);
         }
     }
 
@@ -121,33 +161,56 @@
     --color-alpha-white: rgb(255 255 255);
     --color-alpha-black: rgb(0 0 0);
 
-    --color-brand-50: rgb(232 246 243);
-    --color-brand-100: rgb(201 235 229);
-    --color-brand-200: rgb(155 216 207);
-    --color-brand-300: rgb(104 191 179);
-    --color-brand-400: rgb(68 163 150);
-    --color-brand-500: rgb(45 133 121);
-    --color-brand-600: rgb(0 70 67);
-    --color-brand-700: rgb(0 58 55);
-    --color-brand-800: rgb(0 46 44);
-    --color-brand-900: rgb(0 34 33);
-    --color-brand-950: rgb(0 21 20);
+    /* Site palette: navy and coral. Anchors: #0a111f #18428c #f1f5fb #f6825f #ffbea8
+       The teal and gold palette is at the end of this file. */
+    --color-brand-50: rgb(234 242 254);
+    --color-brand-100: rgb(209 226 252);
+    --color-brand-200: rgb(165 199 248);
+    --color-brand-300: rgb(116 166 240);
+    --color-brand-400: rgb(74 133 226);
+    --color-brand-500: rgb(44 103 199);
+    --color-brand-600: rgb(24 66 140);
+    --color-brand-700: rgb(18 53 114);
+    --color-brand-800: rgb(14 41 89);
+    --color-brand-900: rgb(10 30 66);
+    --color-brand-950: rgb(6 19 44);
 
-    /* Site palette: deep teal, cream, gold, peach. Anchors: #0c1618 #004643 #faf4d3 #d1ac00 #f6be9a */
-    --color-neutral-50: rgb(250 244 211);
-    --color-neutral-100: rgb(239 235 207);
-    --color-neutral-200: rgb(220 221 208);
-    --color-neutral-300: rgb(188 199 191);
-    --color-neutral-400: rgb(150 168 162);
-    --color-neutral-500: rgb(111 133 129);
-    --color-neutral-600: rgb(77 102 99);
-    --color-neutral-700: rgb(51 76 76);
-    --color-neutral-800: rgb(31 54 57);
-    --color-neutral-900: rgb(18 37 41);
-    --color-neutral-950: rgb(12 22 24);
+    --color-neutral-50: rgb(241 245 251);
+    --color-neutral-100: rgb(226 233 243);
+    --color-neutral-200: rgb(204 214 229);
+    --color-neutral-300: rgb(172 186 207);
+    --color-neutral-400: rgb(134 151 177);
+    --color-neutral-500: rgb(97 115 143);
+    --color-neutral-600: rgb(69 86 113);
+    --color-neutral-700: rgb(47 62 87);
+    --color-neutral-800: rgb(29 42 64);
+    --color-neutral-900: rgb(18 28 46);
+    --color-neutral-950: rgb(10 17 31);
+    --color-coral-400: rgb(255 160 128);
+    --color-coral-500: rgb(246 130 95);
+    --color-coral-700: rgb(184 66 30);
+    --color-blush-300: rgb(255 190 168);
+    --color-blush-700: rgb(170 58 24);
+
+    /* Used by the teal and gold palette. */
     --color-gold-400: rgb(224 190 51);
     --color-gold-500: rgb(209 172 0);
+    --color-gold-700: rgb(140 110 0);
     --color-peach-300: rgb(246 190 154);
+    --color-peach-700: rgb(154 72 28);
+
+    /* The accent shades a palette provides. */
+    --color-accent-400: var(--color-coral-400);
+    --color-accent-500: var(--color-coral-500);
+    --color-accent-700: var(--color-coral-700);
+    --color-headline-300: var(--color-blush-300);
+    --color-headline-700: var(--color-blush-700);
+
+    /* Site accents. The light values are here and the dark ones are in the site overrides at the end of this file. */
+    --color-accent: var(--color-accent-700);
+    --color-accent-shine: var(--color-accent-500);
+    --color-headline: var(--color-headline-700);
+    --color-hero-glow: var(--color-brand-200);
 
     /* LIGHT MODE VARIABLES */
 
@@ -871,16 +934,84 @@
     }
 }
 
-/* Site overrides: the 500 brand shade is too dark for small text on the page background,
-   and solid brand buttons are gold with dark text. */
+/* Site overrides. Light is a white page with pale brand surfaces, the same color as the skill tags. They use the brand
+   scale because a palette's lightest neutrals can be cream, which suits text on dark but turns surfaces yellow.
+   :where() keeps it weaker than .dark-mode, so anything set here must also be set in .dark-mode. */
 @layer base {
+    :where(:root) {
+        color-scheme: light;
+        --color-bg-primary_hover: var(--color-brand-50);
+        --color-bg-secondary: var(--color-brand-50);
+        --color-bg-secondary_hover: var(--color-brand-100);
+        --color-bg-secondary_alt: var(--color-brand-50);
+        --color-bg-tertiary: var(--color-brand-100);
+        --color-bg-quaternary: var(--color-brand-200);
+        --color-bg-active: var(--color-brand-50);
+        --color-border-primary: var(--color-neutral-400);
+        --color-border-secondary: var(--color-brand-200);
+        --color-border-tertiary: var(--color-brand-100);
+        --color-utility-neutral-50: var(--color-white);
+        --color-utility-neutral-100: var(--color-brand-50);
+        --color-utility-neutral-200: var(--color-brand-200);
+        --color-text-placeholder: var(--color-neutral-600);
+        --color-text-quaternary: var(--color-neutral-600);
+        --color-text-error-primary: var(--color-red-700);
+        --color-text-error-primary_hover: var(--color-red-800);
+        --color-text-warning-primary: var(--color-yellow-700);
+        --color-text-success-primary: var(--color-green-700);
+        --color-fg-quaternary: var(--color-neutral-500);
+        --color-fg-quaternary_hover: var(--color-neutral-600);
+    }
+
+    /* The 500 brand shade is too dark for small text on the page background, and solid brand buttons use the
+       accent with dark text. */
     .dark-mode {
-        --color-bg-brand-solid: var(--color-gold-500);
-        --color-bg-brand-solid_hover: var(--color-gold-400);
+        color-scheme: dark;
+        --color-accent: var(--color-accent-500);
+        --color-accent-shine: var(--color-accent-400);
+        --color-headline: var(--color-headline-300);
+        --color-hero-glow: var(--color-brand-600);
+        --shadow-card: 0 24px 48px -24px rgb(0 0 0 / 0.6);
+        --color-bg-brand-solid: var(--color-accent-500);
+        --color-bg-brand-solid_hover: var(--color-accent-400);
         --color-text-primary_on-brand: var(--color-neutral-950);
         --color-text-secondary_on-brand: var(--color-neutral-900);
         --color-fg-brand-primary: var(--color-brand-400);
         --color-fg-brand-secondary: var(--color-brand-400);
         --color-text-brand-secondary: var(--color-brand-300);
+    }
+}
+
+/* The teal and gold palette: deep teal, cream, gold, peach. Anchors: #0c1618 #004643 #faf4d3 #d1ac00 #f6be9a
+   To use it, add data-palette="teal" to <html> in src/app/layout.tsx. It works in light and dark. */
+@layer base {
+    [data-palette="teal"] {
+        --color-brand-50: rgb(232 246 243);
+        --color-brand-100: rgb(201 235 229);
+        --color-brand-200: rgb(155 216 207);
+        --color-brand-300: rgb(104 191 179);
+        --color-brand-400: rgb(68 163 150);
+        --color-brand-500: rgb(45 133 121);
+        --color-brand-600: rgb(0 70 67);
+        --color-brand-700: rgb(0 58 55);
+        --color-brand-800: rgb(0 46 44);
+        --color-brand-900: rgb(0 34 33);
+        --color-brand-950: rgb(0 21 20);
+        --color-neutral-50: rgb(250 244 211);
+        --color-neutral-100: rgb(239 235 207);
+        --color-neutral-200: rgb(220 221 208);
+        --color-neutral-300: rgb(188 199 191);
+        --color-neutral-400: rgb(150 168 162);
+        --color-neutral-500: rgb(111 133 129);
+        --color-neutral-600: rgb(77 102 99);
+        --color-neutral-700: rgb(51 76 76);
+        --color-neutral-800: rgb(31 54 57);
+        --color-neutral-900: rgb(18 37 41);
+        --color-neutral-950: rgb(12 22 24);
+        --color-accent-400: var(--color-gold-400);
+        --color-accent-500: var(--color-gold-500);
+        --color-accent-700: var(--color-gold-700);
+        --color-headline-300: var(--color-peach-300);
+        --color-headline-700: var(--color-peach-700);
     }
 }

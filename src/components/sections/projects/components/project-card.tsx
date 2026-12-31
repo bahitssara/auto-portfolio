@@ -6,12 +6,17 @@ import type { Project } from "@/lib/resume-schema";
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
-    // The card's own surface and spotlight colors are hard-coded for dark mode, so point them at the theme.
-    // spotlightColor is parsed by the component, so it takes a literal (gold-500) rather than a CSS variable.
+    // The card's own surface, border, and shadow are hard-coded for dark mode, so point them at the theme.
     <SpotlightCard
       className="relative h-full p-6"
-      spotlightColor="#d1ac00"
-      style={{ "--spotlight-card-surface": "var(--color-bg-secondary)", "--spotlight-card-border": "var(--color-border-secondary)" } as CSSProperties}
+      spotlightColor="var(--color-accent-500)"
+      style={
+        {
+          "--spotlight-card-surface": "var(--color-bg-secondary)",
+          "--spotlight-card-border": "var(--color-border-secondary)",
+          "--spotlight-card-shadow": "var(--shadow-card)",
+        } as CSSProperties
+      }
     >
       <h3 className="text-lg font-semibold text-primary">
         <Link

@@ -98,7 +98,7 @@ Work down this list and stop at the first one that fits:
 - Components use React Aria. Import its parts with an `Aria` prefix, as in `Button as AriaButton` from `react-aria-components`, so they do not clash with our names.
 - Use the `cx` and `sortCx` helpers from `@/utils/cx` to merge classes. Do not add `clsx` or `tailwind-merge` calls of your own.
 - Icons come from `@untitledui/icons`. Pass them as a component, for example `iconLeading={Mail01}`.
-- Color tokens are semantic: `text-primary`, `text-tertiary`, `bg-secondary`, `border-secondary`, `bg-brand-solid`, and so on, defined in `src/styles/theme.css`. Prefer them to Tailwind palette colors so a fork can retheme in one file.
+- Color tokens are semantic: `text-primary`, `text-tertiary`, `bg-secondary`, `border-secondary`, `bg-brand-solid`, and so on, defined in `src/styles/theme.css`. Prefer them to Tailwind palette colors so a fork can retheme in one file. A palette color such as `coral-500` does not change with the theme or the palette, so for our accents use `accent`, `headline`, and `hero-glow`, and give any new token a light and a dark value. A new palette is a block like `[data-palette="teal"]` at the end of `theme.css`, and it must set every shade that one does.
 
 ### Keep our changes to vendored components
 
