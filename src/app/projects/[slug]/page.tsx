@@ -40,7 +40,7 @@ async function ProjectDetail({ params }: Pick<PageProps<"/projects/[slug]">, "pa
 
   return (
     <>
-      <NavBar portfolio={portfolio} />
+      <NavBar portfolio={portfolio} currentSection="projects" />
       <main className="mx-auto max-w-3xl px-4 py-16 md:px-8 md:py-24">
         <Button color="link-gray" size="md" href="/#projects">
           ← All projects

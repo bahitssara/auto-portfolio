@@ -37,6 +37,22 @@ Upload a PDF or Word resume from the admin dashboard and it fills a new draft, w
 3. Limits: PDF or `.docx`, up to 5 MB and 15 pages. Scanned (image-only) PDFs aren't supported. Importing replaces your current draft's content after you confirm, keeps your site settings, and never touches the live site.
 4. AI extraction can make mistakes. The import lists anything it had to repair or skip, but read every section before publishing.
 
+## Fonts
+
+The site uses Urbanist for text and Major Mono Display for the initials in the nav. Each is chosen on its own, when `dev` or `build` starts:
+
+1. A local file, if there is one: `src/fonts/local/body.ttf` (a variable font, weights 100-900) or `src/fonts/local/brand.ttf` (regular weight).
+2. Otherwise the family named in `next.config.ts`, from Google Fonts. This needs internet at build time.
+3. Otherwise, if Google Fonts has no family by that name, Inter.
+
+To use your own font, replace the file and its license, then restart `npm run dev`. The local files are optional and can be deleted. To use another Google family, change its name in `next.config.ts` and add a loader next to the existing one, named after the family in kebab case (for example `src/fonts/body/open-sans.ts`).
+
+## Light and dark
+
+Visitors get the theme their device asks for, or dark if it does not say. The button in the nav overrides that and is remembered in their browser.
+
+The default palette is navy and coral. A teal and gold one is included: to use it, add `data-palette="teal"` to the `<html>` tag in `src/app/layout.tsx`. To make your own, edit `src/styles/theme.css`. The default palette is near the top, and the light and dark values that differ from Untitled UI's, then the teal palette, are at the end.
+
 ## Scripts
 
 | Script | What it does |
@@ -63,4 +79,7 @@ npx shadcn@latest add @react-bits/<Name>-TS-TW             # React Bits -> src/c
 
 ## License
 
-MIT
+The original code in this project is [MIT](LICENSE). Some included components
+have their own licenses, and the React Bits components in
+`src/components/reactbits/` have restrictions on resale and redistribution.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

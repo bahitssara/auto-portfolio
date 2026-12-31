@@ -1,4 +1,6 @@
-import { Button } from "@/components/base/buttons/button";
+import { ArrowUpRight, Mail01, Phone } from "@untitledui/icons";
+import { CtaButton } from "@/components/cta-button";
+import { Reveal } from "@/components/reveal";
 import { SectionShell } from "@/components/section-shell";
 import type { Portfolio } from "@/lib/resume-schema";
 
@@ -12,19 +14,25 @@ export function Contact({ portfolio }: { portfolio: Portfolio }) {
         {place && <p className="text-md text-tertiary">{place}</p>}
         <div className="flex flex-wrap gap-3">
           {email && (
-            <Button size="xl" href={`mailto:${email}`}>
-              {email}
-            </Button>
+            <Reveal>
+              <CtaButton href={`mailto:${email}`} icon={Mail01} nudge="tilt">
+                {email}
+              </CtaButton>
+            </Reveal>
           )}
           {phone && (
-            <Button size="xl" color="secondary" href={`tel:${phone}`}>
-              {phone}
-            </Button>
+            <Reveal delay={0.08}>
+              <CtaButton href={`tel:${phone}`} color="secondary" icon={Phone} nudge="tilt">
+                {phone}
+              </CtaButton>
+            </Reveal>
           )}
-          {profiles.map((p) => (
-            <Button key={p.url} size="xl" color="secondary" href={p.url}>
-              {p.network}
-            </Button>
+          {profiles.map((p, i) => (
+            <Reveal key={p.url} delay={0.16 + i * 0.08}>
+              <CtaButton href={p.url} color="secondary" icon={ArrowUpRight} nudge="up-right">
+                {p.network}
+              </CtaButton>
+            </Reveal>
           ))}
         </div>
       </div>
