@@ -102,6 +102,7 @@
     --animate-marquee: marquee 60s linear infinite;
     --animate-caret-blink: caret-blink 1s infinite;
     --animate-glow-ring: glow-ring 1.8s ease-out;
+    --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
     @keyframes marquee {
         0% {
@@ -123,6 +124,19 @@
             box-shadow:
                 0 0 0 calc(var(--spacing) * 0.5) transparent,
                 0 0 calc(var(--spacing) * 8) 0 transparent;
+        }
+    }
+
+    /* The clip travels with the text (its bottom inset tracks the offset), which masks it without an overflow-hidden
+       wrapper that would cut off descenders. */
+    @keyframes rise {
+        from {
+            transform: translateY(100%);
+            clip-path: inset(-25% -25% 100% -25%);
+        }
+        to {
+            transform: translateY(0);
+            clip-path: inset(-25% -25% -25% -25%);
         }
     }
 

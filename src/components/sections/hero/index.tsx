@@ -26,7 +26,7 @@ export function Hero({ portfolio }: { portfolio: Portfolio }) {
           <div className="mt-8 flex flex-wrap gap-3 md:mt-10 xl:mt-0 xl:mb-3 xl:flex-col">
             {projects.length > 0 && (
               <Reveal delay={1}>
-                <CtaButton href="/#projects" icon={ArrowDown} nudge="down">
+                <CtaButton href="/#projects" icon={ArrowDown} nudge="tilt">
                   View projects
                 </CtaButton>
               </Reveal>

@@ -18,7 +18,8 @@ export function AboutToggle({ summary }: { summary: string }) {
         size="xl"
         color="tertiary"
         // Cancels the button and label padding so the text lines up with the heading above.
-        className="-ml-5"
+        // Phones get less of both, because the hero clips there and would cut off the focus ring.
+        className="-ml-3 px-2.5 md:-ml-5 md:px-4.5"
         aria-expanded={open}
         aria-controls={panelId}
         onPress={() => setOpen(!open)}
